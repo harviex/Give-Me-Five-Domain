@@ -145,7 +145,7 @@ let META=null, cache={}, loadP={}, curQuery='';
 const $=id=>document.getElementById(id);
 
 async function init(){
-  const r=await fetch(BASE+'tld_meta.json'); META=await r.json();
+  const r=await fetch(BASE+'tld_meta.json?v='+DATA_VERSION); META=await r.json();
   const tlds=Object.values(META.tlds).filter(v=>v.tld.length<=3);
   const nz=tlds.filter(v=>v.source==='zone').length;
   const nr=tlds.filter(v=>v.source==='rdap').length;
@@ -156,10 +156,11 @@ async function init(){
     `<span><b>${nz}</b> 本地库 · <b>${nr}</b> 实时核验</span>`;
   $('zdate').textContent=META.updated;
 }
+const DATA_VERSION='20261227a'; // 数据版本号,每次更新数据后+1以破CDN/浏览器缓存
 async function loadZone(t){
   if(cache[t]) return cache[t];
   if(loadP[t]) return loadP[t];
-  loadP[t]=fetch(BASE+'reg/'+t+'.json.gz').then(async r=>{
+  loadP[t]=fetch(BASE+'reg/'+t+'.json.gz?v='+DATA_VERSION).then(async r=>{
     if(!r.ok) throw new Error(t);
     const ds=new DecompressionStream('gzip');
     const txt=await new Response(r.body.pipeThrough(ds)).text();
@@ -226,7 +227,7 @@ async function search(name){
   const zoneTlds=tlds.filter(v=>v.source==='zone');
   Promise.all(zoneTlds.map(async v=>{
     const set=await loadZone(v.tld);
-    if(v.reg_mode==='whitelist') return {v,freeHit:set.has(name),white:true};
+    if(v.reg_mode==='whitelist') return {v,freeHit:(set.has(name)||set.has(name+'.'+v.tld)),white:true};
     return {v,taken:set.has(name),white:false};
   })).then(results=>{
     if(name!==curQuery) return;
