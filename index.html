@@ -242,7 +242,7 @@ async function search(name){
   tally(name,tlds,zoneTlds.length);
 }
 async function runRdap(name,list){
-  // 16路并发;每个端点查完立即更新行+重算计数,慢端点不拖累快端点
+  // 16路并发,每个端点查完立即更新行;剩余RDAP后缀仍走实时核验
   let i=0;
   const worker=async()=>{
     while(i<list.length){
