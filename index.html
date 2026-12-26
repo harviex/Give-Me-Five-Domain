@@ -178,10 +178,13 @@ async function rdapCheck(name,tld,ep){
   }catch(e){ return 'unknown'; }
 }
 function sortedTlds(){
+  // 按1-5位已注册数(reg15)真实排序;无本地库的后缀沉底,内部按知名度(fame_rank)
   return Object.values(META.tlds).filter(v=>v.tld.length<=3).sort((a,b)=>{
-    const pa=a.source==='rdap'?0:1, pb=b.source==='rdap'?0:1;
-    if(pa!==pb) return pa-pb;
-    return (b.reg||0)-(a.reg||0);
+    const a15=a.reg15||0, b15=b.reg15||0;
+    if(a15>0 && b15===0) return -1;   // 有库的在前
+    if(a15===0 && b15>0) return 1;
+    if(a15>0 && b15>0) return b15-a15; // 都按已注册数降序
+    return (b.fame_rank||0)-(a.fame_rank||0); // 都无库按知名度
   });
 }
 const ST_LABEL={free:'可注册',taken:'已注册',pend:'核验中',unknown:'—'};
