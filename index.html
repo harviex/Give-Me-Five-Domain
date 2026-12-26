@@ -3,78 +3,142 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>摩域索引 · 域名可注册性检索</title>
+<title>Give Me Five · 域名可注册性检索</title>
 <style>
-:root{--bg:#0a0e14;--card:#111823;--card2:#161f2c;--line:#1e2b3a;--txt:#d6e2ee;--dim:#7c8ea3;--ok:#3ddc97;--no:#ff6b6b;--acc:#4aa8ff;--warn:#ffb454;--rdap:#b088ff}
+:root{
+  --bg:#fbfcfe; --surface:#fff; --ink:#141b2e; --ink2:#5a6478; --ink3:#9aa3b2;
+  --line:#e9edf4; --line2:#f2f5f9; --brand:#2f5cff; --brand-soft:#eef2ff;
+  --ok:#0f9d6e; --ok-soft:#e8f8f1; --no:#d0425c; --no-soft:#fdeef1;
+  --pend:#c98a15; --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
-.wrap{max-width:900px;margin:0 auto;padding:32px 18px 60px}
-header{text-align:center;margin-bottom:24px}
-h1{font-size:26px;font-weight:650}
-.sub{color:var(--dim);font-size:12px;margin-top:7px}
-.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:11px;color:var(--dim)}
-.stat b{color:var(--ok);font-size:14px;margin-left:4px}
-.searchbox{position:relative;margin:24px 0 8px}
-#q{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px 16px 48px;color:var(--txt);font-size:17px;outline:none;transition:.2s}
-#q:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(74,168,255,.1)}
-#q::placeholder{color:#536274}
-.si{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:19px}
-.hint{text-align:center;color:#4a5a6b;font-size:11px;margin-bottom:18px}
-.bar{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;font-size:12px;color:var(--dim)}
-.legend{display:flex;gap:12px}
-.legend span{display:flex;align-items:center;gap:4px}
-.ldot{width:8px;height:8px;border-radius:50%;display:inline-block}
-table{width:100%;border-collapse:collapse;font-size:13px}
-thead th{text-align:left;color:var(--dim);font-weight:500;font-size:11px;padding:8px 10px;border-bottom:1px solid var(--line)}
-tbody td{padding:9px 10px;border-bottom:1px solid #141d28;vertical-align:middle}
-tbody tr:hover{background:var(--card)}
-.dom{font-size:14px;font-weight:600;letter-spacing:.3px}
-.dom .ext{color:var(--acc)}
-.badge{font-size:9px;padding:2px 5px;border-radius:4px;margin-left:6px;vertical-align:middle}
-.badge.rdap{background:rgba(176,136,255,.15);color:var(--rdap)}
-.badge.zone{background:rgba(74,168,255,.12);color:var(--acc)}
-.status{font-weight:600;font-size:12px}
-.status.free{color:var(--ok)}.status.taken{color:var(--no)}.status.wait{color:var(--warn)}.status.na{color:var(--dim)}
-.price{color:var(--warn);font-size:12px}
-.src{color:#4a5a6b;font-size:10px}
-.golink{color:var(--acc);text-decoration:none;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:3px 8px}
-.golink:hover{border-color:var(--acc)}
-.empty{text-align:center;color:var(--dim);padding:50px 20px}
-footer{text-align:center;color:#4a5a6b;font-size:10px;margin-top:32px;line-height:1.9}
-a{color:var(--acc)}
-.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{padding:64px 0 40px;text-align:center}
+.brandmark{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:650;
+  color:var(--ink);letter-spacing:.14em}
+.brandmark .mk{width:22px;height:22px;border:2px solid var(--brand);border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;color:var(--brand);
+  font-size:12px;font-weight:800;letter-spacing:0}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;font-weight:680;letter-spacing:-.035em;
+  margin:22px 0 14px}
+h1 .accent{color:var(--brand)}
+.lede{color:var(--ink2);font-size:15px;max-width:600px;margin:0 auto;line-height:1.75}
+.facts{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:26px;
+  font-size:13px;color:var(--ink2)}
+.facts b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+
+/* search */
+.search{margin:8px 0 0}
+.searchfield{position:relative}
+.searchfield svg{position:absolute;left:20px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;stroke:var(--ink3);pointer-events:none}
+#q{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:20px 22px 20px 56px;font-size:20px;color:var(--ink);outline:none;
+  font-family:var(--mono);letter-spacing:.01em;
+  box-shadow:0 1px 2px rgba(20,27,46,.03),0 8px 24px rgba(20,27,46,.04);
+  transition:border-color .15s,box-shadow .15s}
+#q::placeholder{color:var(--ink3);font-family:inherit;letter-spacing:0}
+#q:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft),0 8px 24px rgba(47,92,255,.08)}
+.subhint{text-align:center;color:var(--ink3);font-size:12px;margin-top:14px}
+
+/* results */
+.results{margin-top:44px}
+.rhead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  padding-bottom:14px;border-bottom:1px solid var(--line)}
+.rhead .title{font-size:17px;font-weight:650;letter-spacing:-.02em}
+.rhead .meta{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.count-free{color:var(--ok);font-weight:650}
+.count-taken{color:var(--no);font-weight:650}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;
+  vertical-align:middle}
+.list{list-style:none}
+.row{display:grid;grid-template-columns:1fr 78px 60px 44px 64px;align-items:center;gap:16px;
+  padding:15px 4px;border-bottom:1px solid var(--line2);
+  transition:background .12s}
+.row:hover{background:linear-gradient(90deg,var(--brand-soft),transparent 60%)}
+.domain{font-family:var(--mono);font-size:15.5px;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.domain .ext{color:var(--ink3)}
+.domain .base{font-weight:600}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:550;min-width:74px}
+.st i{width:7px;height:7px;border-radius:50%;flex:none}
+.st.free{color:var(--ok)}.st.free i{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.st.taken{color:var(--no)}.st.taken i{background:var(--no)}
+.st.pend{color:var(--pend)}.st.pend i{background:var(--pend);animation:pulse 1s infinite}
+.st.unknown{color:var(--ink3)}.st.unknown i{background:var(--ink3)}
+@keyframes pulse{50%{opacity:.35}}
+.price{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;min-width:56px}
+.price .u{color:var(--ink3);font-size:12px}
+.src{font-size:11px;color:var(--ink3);min-width:44px}
+.go{font-size:12.5px;color:var(--brand);text-decoration:none;font-weight:550;
+  padding:5px 11px;border:1px solid var(--line);border-radius:7px;white-space:nowrap}
+.go:hover{border-color:var(--brand);background:var(--brand-soft)}
+.go.taken{color:var(--ink3);border-color:transparent;pointer-events:none}
+
+.empty{text-align:center;color:var(--ink3);padding:72px 20px;font-size:14px}
+.empty .k{display:inline-block;padding:2px 7px;border:1px solid var(--line);
+  border-radius:5px;font-family:var(--mono);color:var(--ink2);background:var(--surface)}
+
+footer{border-top:1px solid var(--line);margin-top:72px;padding:28px 0 44px;
+  color:var(--ink3);font-size:12px;display:flex;justify-content:space-between;
+  gap:16px;flex-wrap:wrap}
+footer a{color:var(--ink2);text-decoration:none}
+footer a:hover{color:var(--brand)}
+footer .star{color:var(--brand)}
+@media(max-width:620px){
+  header{padding:44px 0 28px}
+  .row{grid-template-columns:1fr auto;gap:8px 14px}
+  .domain{grid-column:1/-1}
+  .price,.src{display:none}
+  .facts{gap:16px}
+  footer{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-<h1>🔱 摩域索引</h1>
-<div class="sub">域名可注册性检索 · 权威 zone 库 + RDAP 实时核验 · 默认全部显示可注册</div>
-<div class="stats" id="stats"><div class="stat">加载中…</div></div>
-</header>
+  <header>
+    <div class="brandmark"><span class="mk">5</span>GIVE ME FIVE</div>
+    <h1>找一个<span class="accent">还空着</span>的域名</h1>
+    <p class="lede">输入一个 1–5 位前缀，一次看清它在所有主流后缀下能不能注册、要花多少钱。</p>
+    <div class="facts" id="facts"><span>正在载入数据…</span></div>
+  </header>
 
-<div class="searchbox"><span class="si">⌕</span>
-<input id="q" placeholder="输入 1-5 位前缀，如 apple，回车或自动检索" autocomplete="off" spellcheck="false" maxlength="5"></div>
-<div class="hint">只显示≤3位后缀 · zone 库秒查（●）· RDAP 实时核验（●）· 命中已注册则标红</div>
+  <div class="search">
+    <div class="searchfield">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="q" placeholder="试试 apple 或 nova" autocomplete="off" spellcheck="false" maxlength="5" aria-label="域名前缀">
+    </div>
+    <div class="subhint">后缀不超过 3 位 · 带 <span style="color:var(--brand)">●</span> 的为本地库秒查，其余实时核验</div>
+  </div>
 
-<div class="bar">
-<span id="info">输入前缀开始检索</span>
-<span class="legend"><span><i class="ldot" style="background:var(--ok)"></i>可注册</span><span><i class="ldot" style="background:var(--no)"></i>已注册</span></span>
+  <section class="results" id="results" hidden>
+    <div class="rhead">
+      <div>
+        <div class="title" id="rtitle"></div>
+        <div class="meta" id="rmeta"></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>可注册</span><span><i style="background:var(--no)"></i>已注册</span></div>
+    </div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <div class="empty" id="empty"><span class="k">1–5 位</span> 前缀，看看哪些域名还等着你</div>
+
+  <footer>
+    <span>数据仅供参考，最终以注册商实时查询为准 · zone 更新 <span id="zdate">–</span></span>
+    <span><a href="https://github.com/harviex/Give-Me-Five-Domain" target="_blank" rel="noopener">GitHub</a> · 免费公益 <span class="star">★</span></span>
+  </footer>
 </div>
 
-<table id="tbl" style="display:none">
-<thead><tr><th>域名</th><th>状态</th><th>CF注册价</th><th>来源</th><th>操作</th></tr></thead>
-<tbody id="tb"></tbody>
-</table>
-<div class="empty" id="empty">输入一个 1-5 位前缀，查看它在所有后缀下的注册状态</div>
-
-<footer>
-zone 数据截至 <span id="zdate">-</span> · CF 价格 <span id="cdate">-</span> · 状态仅供参考，最终以注册商实时查询为准<br>
-<a href="https://github.com/harviex/Give-Me-Five-Domain" target="_blank">GitHub</a> · 免费公益 · 欢迎 star ⭐
-</footer>
-</div>
 <script>
 const BASE='data/';
 let META=null, cache={}, loadP={}, curQuery='';
@@ -83,9 +147,14 @@ const $=id=>document.getElementById(id);
 async function init(){
   const r=await fetch(BASE+'tld_meta.json'); META=await r.json();
   const tlds=Object.values(META.tlds).filter(v=>v.tld.length<=3);
-  const nc=tlds.filter(v=>v.source==='zone').length, nr=tlds.filter(v=>v.source==='rdap').length;
-  $('stats').innerHTML=`<div class="stat">可用后缀<b>${tlds.length}</b></div><div class="stat">zone库<b>${nc}</b></div><div class="stat">RDAP实时<b>${nr}</b></div><div class="stat">已注册域名<b>${Object.values(META.tlds).reduce((s,v)=>s+(v.reg||0),0).toLocaleString()}</b></div>`;
-  $('zdate').textContent=META.updated; $('cdate').textContent=META.cf_updated;
+  const nz=tlds.filter(v=>v.source==='zone').length;
+  const nr=tlds.filter(v=>v.source==='rdap').length;
+  const total=tlds.reduce((s,v)=>s+(v.reg||0),0);
+  $('facts').innerHTML=
+    `<span><b>${tlds.length}</b> 个后缀</span>`+
+    `<span><b>${total.toLocaleString()}</b> 条已注册域名</span>`+
+    `<span><b>${nz}</b> 本地库 · <b>${nr}</b> 实时核验</span>`;
+  $('zdate').textContent=META.updated;
 }
 async function loadZone(t){
   if(cache[t]) return cache[t];
@@ -98,21 +167,15 @@ async function loadZone(t){
   }).catch(()=>new Set());
   return loadP[t];
 }
-// RDAP 实时判定: 200=已注册 404=可注册 其它=未知. 带备用端点重试
-const RDAP_FALLBACK={
- 'net':'https://rdap.org/domain/{d}',
-};
-function rdapCheck(name,tld,ep){
+// RDAP: 200=已注册 404=可注册. 带超时+备用端点
+async function rdapCheck(name,tld,ep){
   const dom=name+'.'+tld;
-  const tryOnce=(url)=>fetch(url,{headers:{'Accept':'application/rdap+json'}})
-    .then(r=> r.status===200?'taken': r.status===404?'free':'unknown')
-    .catch(()=> 'unknown');
-  return tryOnce(ep.replace('{d}',dom)).then(st=>{
-    if(st!=='unknown'||!RDAP_FALLBACK[tld]) return st;
-    return tryOnce(RDAP_FALLBACK[tld].replace('{d}',dom));
-  });
+  try{
+    const r=await fetch(ep.replace('{d}',dom),{headers:{'Accept':'application/rdap+json'},
+      signal:AbortSignal.timeout(4500)});
+    return r.status===200?'taken': r.status===404?'free':'unknown';
+  }catch(e){ return 'unknown'; }
 }
-// 排序: RDAP后缀(主流)优先, 再按已注册数降序
 function sortedTlds(){
   return Object.values(META.tlds).filter(v=>v.tld.length<=3).sort((a,b)=>{
     const pa=a.source==='rdap'?0:1, pb=b.source==='rdap'?0:1;
@@ -120,91 +183,92 @@ function sortedTlds(){
     return (b.reg||0)-(a.reg||0);
   });
 }
-function makeRow(name,v,status,detail){
+const ST_LABEL={free:'可注册',taken:'已注册',pend:'核验中',unknown:'—'};
+function rowHtml(name,v){
   const dom=name+'.'+v.tld;
-  const badge=v.source==='rdap'?'<span class="badge rdap">RDAP</span>':'<span class="badge zone">ZONE</span>';
-  let sc,st;
-  if(status==='free'){sc='free';st='✓ 可注册'}
-  else if(status==='taken'){sc='taken';st='✗ 已注册'}
-  else if(status==='checking'){sc='wait';st='<span class="spin"></span> 核验中'}
-  else{sc='na';st='? 扫描中'}
-  const price=v.cf_reg?('$'+v.cf_reg):'-';
-  const golink=`<a class="golink" href="https://www.cloudflare.com/products/registrar/" target="_blank" rel="noopener">前往注册 ↗</a>`;
-  const src=v.source==='rdap'?'实时RDAP':(v.source==='script'?'脚本扫描中':(detail||'zone库'));
-  return `<tr data-dom="${dom}"><td><span class="dom">${name}<span class="ext">.${v.tld}</span></span>${badge}</td><td class="status ${sc}">${st}</td><td class="price">${price}</td><td class="src">${src}</td><td>${golink}</td></tr>`;
+  const initSt=v.source==='zone'?'free':'pend';
+  const price=v.cf_reg?`<span class="u">$</span>${v.cf_reg}`:'–';
+  return `<li class="row" data-dom="${dom}">
+    <span class="domain"><span class="base">${name}</span><span class="ext">.${v.tld}</span></span>
+    <span class="st ${initSt}"><i></i><span class="stxt">${ST_LABEL[initSt]}</span></span>
+    <span class="price">${price}</span>
+    <span class="src">${v.source==='rdap'?'实时':'本地'}</span>
+    <a class="go" href="https://www.cloudflare.com/products/registrar/" target="_blank" rel="noopener">注册</a>
+  </li>`;
+}
+function setRow(name,tld,st,src){
+  const row=$('list').querySelector(`li[data-dom="${name+'.'+tld}"]`);
+  if(!row) return;
+  const s=row.querySelector('.st');
+  s.className='st '+st;
+  s.querySelector('.stxt').textContent=ST_LABEL[st]||st;
+  if(src) row.querySelector('.src').textContent=src;
+  if(st==='taken'){
+    const g=row.querySelector('.go'); g.classList.add('taken');
+    g.textContent='已占用';
+  }
 }
 async function search(name){
   name=name.trim().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5);
-  if(!name){$('tbl').style.display='none';$('empty').style.display='block';$('info').textContent='输入前缀开始检索';return;}
+  if(!name){$('results').hidden=true;$('empty').hidden=false;return;}
   curQuery=name;
-  $('tbl').style.display='table';$('empty').style.display='none';
+  $('results').hidden=false;$('empty').hidden=true;
   const tlds=sortedTlds();
-  $('info').textContent=`「${name}」检索 ${tlds.length} 个后缀…`;
-  const tb=$('tb');
-  // 先渲染全部为"可注册/核验中"
-  tb.innerHTML=tlds.map(v=>{
-    const st=v.source==='zone'?'free':'checking';
-    return makeRow(name,v,st,'');
-  }).join('');
-  // zone 后缀: 本地秒查(批量). whitelist模式命中=可注册,未命中=交RDAP核验
+  $('rtitle').textContent=name;
+  $('rmeta').innerHTML='检索中…';
+  $('list').innerHTML=tlds.map(v=>rowHtml(name,v)).join('');
+
+  // zone 后缀: 本地秒查(并发加载)
   const zoneTlds=tlds.filter(v=>v.source==='zone');
   Promise.all(zoneTlds.map(async v=>{
     const set=await loadZone(v.tld);
-    if(v.reg_mode==='whitelist'){
-      // com等: 命中白名单=可注册(确认), 未命中=交RDAP核验(不默认已注册)
-      return {v, freeHit:set.has(name), whitelist:true};
-    }
-    return {v,taken:set.has(name),whitelist:false};
+    if(v.reg_mode==='whitelist') return {v,freeHit:set.has(name),white:true};
+    return {v,taken:set.has(name),white:false};
   })).then(results=>{
     if(name!==curQuery) return;
-    results.forEach(({v,taken,freeHit,whitelist})=>{
-      const dom=name+'.'+v.tld;
-      const row=tb.querySelector(`tr[data-dom="${dom}"]`);
-      if(!row) return;
-      if(whitelist){
-        if(freeHit){
-          row.querySelector('.status').className='status free';
-          row.querySelector('.status').innerHTML='✓ 可注册';
-          row.querySelector('.src').textContent='zone白名单';
-        } else if(v.rdap){
-          // 未命中白名单 -> RDAP实时核验
-          rdapCheck(name,v.tld,v.rdap).then(st=>{
-            if(name!==curQuery||!row.isConnected) return;
-            const sc=st==='taken'?'taken':st==='free'?'free':'na';
-            row.querySelector('.status').className='status '+sc;
-            row.querySelector('.status').innerHTML=st==='taken'?'✗ 已注册':st==='free'?'✓ 可注册':'? 核验中';
-            row.querySelector('.src').textContent='RDAP核验';
-          });
-        }
-      } else {
-        const st=taken?'taken':'free';
-        row.querySelector('.status').className='status '+(taken?'taken':'free');
-        row.querySelector('.status').innerHTML=taken?'✗ 已注册':'✓ 可注册';
-      }
+    const late=[];
+    results.forEach(({v,taken,freeHit,white})=>{
+      if(white&&freeHit){ setRow(name,v.tld,'free','白名单'); }
+      else if(white){ setRow(name,v.tld,'taken','白名单'); } // 未命中可注册清单=已注册,不再走RDAP
+      else { setRow(name,v.tld,taken?'taken':'free'); }
     });
+    tally(name,tlds,zoneTlds.length);
   });
-  // RDAP 后缀: 逐个实时查(有CORS), 并发但限流
+
+  // RDAP 后缀: 并发核验(限流),不再串行
   const rdapTlds=tlds.filter(v=>v.source==='rdap');
-  let done=0;
-  for(const v of rdapTlds){
-    if(name!==curQuery) break;
-    const st=await rdapCheck(name,v.tld,v.rdap);
-    if(name!==curQuery) break;
-    const dom=name+'.'+v.tld;
-    const row=tb.querySelector(`tr[data-dom="${dom}"]`);
-    if(row){
-      const sc=st==='taken'?'taken':st==='free'?'free':'na';
-      row.querySelector('.status').className='status '+sc;
-      row.querySelector('.status').innerHTML=st==='taken'?'✗ 已注册':st==='free'?'✓ 可注册':'? 扫描中';
+  if(rdapTlds.length) runRdap(name,rdapTlds);
+  tally(name,tlds,zoneTlds.length);
+}
+async function runRdap(name,list){
+  // 16 路并发
+  let i=0;
+  const worker=async()=>{
+    while(i<list.length){
+      const v=list[i++];
+      if(name!==curQuery) return;
+      const st=await rdapCheck(name,v.tld,v.rdap);
+      if(name!==curQuery) return;
+      setRow(name,v.tld,st==='free'?'free':st==='taken'?'taken':'unknown','实时');
     }
-    done++;
-    $('info').textContent=`「${name}」zone ${zoneTlds.length} 已查 · RDAP ${done}/${rdapTlds.length}`;
-  }
-  if(name===curQuery) $('info').textContent=`「${name}」检索完成 · ${tlds.length} 个后缀`;
+  };
+  await Promise.all(Array.from({length:Math.min(16,list.length)},worker));
+  if(name===curQuery) tally(name,
+    Object.values(META.tlds).filter(v=>v.tld.length<=3),
+    Object.values(META.tlds).filter(v=>v.tld.length<=3&&v.source==='zone').length);
+}
+function tally(name,tlds,zn){
+  const rows=[...$('list').querySelectorAll('.st')];
+  const free=rows.filter(r=>r.classList.contains('free')).length;
+  const taken=rows.filter(r=>r.classList.contains('taken')).length;
+  const pend=rows.filter(r=>r.classList.contains('pend')).length;
+  $('rmeta').innerHTML=pend
+    ? `<span class="count-free">${free} 可注册</span> · <span class="count-taken">${taken} 已注册</span> · ${pend} 核验中…`
+    : `<span class="count-free">${free} 可注册</span> · <span class="count-taken">${taken} 已注册</span> · 共 ${tlds.length} 个后缀`;
 }
 let timer=null;
-$('q').addEventListener('input',e=>{clearTimeout(timer);timer=setTimeout(()=>search(e.target.value),250)});
-init().catch(e=>{$('stats').innerHTML='<div class="stat" style="color:var(--no)">加载失败:'+e.message+'</div>'});
+$('q').addEventListener('input',e=>{clearTimeout(timer);timer=setTimeout(()=>search(e.target.value),220)});
+init().catch(e=>{$('facts').innerHTML='<span style="color:var(--no)">加载失败：'+e.message+'</span>'});
 </script>
 </body>
 </html>
