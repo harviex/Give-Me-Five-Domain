@@ -1,76 +1,61 @@
-# 🔱 Modern Domain Public Short Domain Index / Cyber Boddhisattva Chant (2025.11)
+# 🔱 Give Me Five Domain — 摩域索引
 
-[ENGLISH](./README.md) [CHINESE](././README_CN.md) [JAPANESE](./README_JP.md)
+> "Through the repetition and refinement of characters, we chant the Cyber Dharma and select the utmost concise domains."
 
-> **"Through the repetition and refinement of characters, we chant the Cyber Dharma and select the utmost concise domains."**
-> 
-> — A completely non-profit, high-quality database of available short domains (3-5 characters), driven by both manual curation and automated processes.
+免费、公益的**域名可注册性检索工具**。输入 1-5 位前缀，一次查看它在所有后缀下的注册状态、注册价格和跳转链接。
 
----
+覆盖 **93 个后缀**的域名判定空间——按 1-5 位前缀、36 字符组合计算，**共判定 57.8 亿个域名组合**的注册状态（zone 差集 + RDAP 实时核验 + 脚本扫描）。
 
-## 💡 Project Philosophy: Orderly Aesthetics & Cyber Refinement
+## 功能
 
-**Modern Domain (摩域):** We believe that the best domains are the **shortest, most memorable, and most elegantly formed** 1-5 character prefixes. They represent the art of the digital age nameplate. When combined with a 2-5 character TLD suffix, the resulting domain, not exceeding 10 characters in total length, is defined as having the most **Modern** (摩登) attributes. This concept also indirectly pays tribute to the Zen Patriarch, Bodhidharma (达摩祖师).
-We champion domain construction methods like those used by n8n, but we also support pure alphabetic, pure numeric, or mixed alphanumeric structures. Domains containing the hyphen symbol (`-`) are not recommended.
+打开 [index.html](./index.html)（或 GitHub Pages）：
 
-**Non-Profit Ethos:** We welcome all volunteers willing to contribute to automated domain querying and help expand this public project. While there are no service fees, we offer our sincerest acknowledgments on this page. We primarily offer manually curated, available short domains free of charge to those who need them. We recommend using Cloudflare's domain registration service but do not restrict the use of other registrars.
+- 输入 1-5 位前缀（如 `apple`）→ 列出所有 ≤3 位后缀的注册状态
+- **默认全部显示可注册**，命中已注册库则标红
+- 每行显示：域名 | 状态 | Cloudflare 注册价 | 数据来源 | 注册跳转
+- 支持 93 个后缀
 
-**Cyber Boddhisattva Chant:** This project is born out of gratitude for **Cyber Boddhisattvas** such as Cloudflare, Gemini, GitHub, and n8n, a profound understanding of the **scarcity of internet foundations (domains)**, and a pursuit of **automation and efficiency**. Utilizing the power of the **Cyber Boddhisattvas** and massive query registration (like **Chanting**), we overcome the technical hurdles of Whois/RDAP/various paid domain services to bring you the most accurate short domain list with "Modern Domain" value, aiming for equality among all domain seekers. **Self-Improvement Attribute:** You can refine your willpower and character through manual querying or quickly chant through automated querying.
+## 三级查询架构
 
----
+1. **权威 zone 库（58 个后缀）**：ICANN CZDS 及各注册局公开 zone，本地 gzip 存储、浏览器原生解压，秒查。
+2. **RDAP 实时核验（27 个后缀）**：浏览器直连注册局 RDAP，实时判定 200=已注册 / 404=可注册。端点表来自原项目 `TLD.csv`（105 个后缀的 RDAP API + 中文名 + 价格），实测筛选有 CORS 的可用。
+3. **脚本扫描（8 个后缀）**：无 zone 也无 RDAP 的后缀，脚本扫已注册数据入库后本地查。
 
-## 🚀 Core Data Overview (Status & Freshness)
+数据优先级：zone 库 > RDAP 实时 > 脚本扫描。
 
-**Total TLDs (Top-Level Domains):** 420 (Based on Cloudflare Supported TLDs)
+## 数据来源与时效
 
-**Total Modern Domains (摩域):** 100+ (TLDs 2-5 characters in length, excluding those containing a dot ".")
+- zone 数据：ICANN CZDS，截至 2026-12-26
+- RDAP 端点：原项目 TLD.csv + IANA bootstrap
+- CF 价格：cfdomainpricing.com，430 个 TLD，2026-12-25
+- ⚠️ 状态仅供参考，**最终以注册商实时查询为准**。已注册但未配 NS 的域名可能误判。
 
-**Total Single Domain Prefixes:**
-| Length | Total Combinations (36 Chars: a-z, 0-9) |
-| :--- | :--- |
-| 1-Char | 36 |
-| 2-Char | 1,296 |
-| 3-Char | 46,656 |
-| **1-3 Char Total** | **47,988** |
-| 4-Char | 1,679,616 |
-| 5-Char | 60,466,176 |
-| **1-5 Char Total** | **62,193,780** |
+## 限制
 
-**Total Modern Domain Index (1-5 Char Prefixes * 100 TLDs):** 6,219,378,000
+- 前缀 1-5 位、后缀 ≤3 位
+- 价格是 Cloudflare 注册局的**标准价**，非每个域名单独定价；分成代理合作后陆续接入各注册商链接
 
-**Total 1-3 Char Modern Domains:** 4,798,800
+## 更新脚本
 
-**Domains Queried To Date:** **4,364,743**
+`scripts/` 包含：`icann_auth.py` 认证、`download_zones_v2.py` 下载 zone、`build_registered_db.py` 建库、`gzip_reg_data.py` 压缩、`prep_site5.py` 生成页面数据、`TLD.csv` RDAP 端点表。ICANN 凭据加密存储，不入库。
 
----
+## 数据接入接口
 
-**Disclaimer**
-1. Domains with 1-2 character prefixes cannot be registered at standard prices; status (200 or 404) cannot be accurately determined.
-2. Some domains may be registered shortly after screening; please use other domain registration tools for further verification.
-3. This is a public domain database, free for use, but please credit the source when utilizing the data.
-4. If you require domain inquiry assistance, please provide details, and we will assist as appropriate.
-5. Files for 4-character domains and above are only shared among joint contributors to prevent misuse.
+后续新增后缀或更新数据，无需改前端代码，用 `scripts/data_api.py`：
 
----
+```
+python3 data_api.py validate          # 校验所有数据完整性
+python3 data_api.py add <tld> <file>  # 接入新后缀(gz/json自动处理)
+python3 data_api.py list              # 列出所有后缀数据状态
+```
 
-## 🔍 Data Index: Quickly Find Your Modern Domain
+数据契约：
+- `data/reg/<tld>.json.gz` = gzip 压缩的 JSON 字符串数组（域名主体，如 `["apple","google"]`）
+- `data/tld_meta.json` = 后缀元数据（source: zone/rdap/script，reg_mode: whitelist/黑名单）
+- zone 后缀默认黑名单模式（命中=已注册）；白名单模式（命中=可注册）在 meta 里标 `reg_mode: whitelist`
 
-All available domain data is stored in **CSV format** in the [`/data`](./data) folder to ensure machine readability and high efficiency. You can also quickly navigate to the curated index pages using the links below.
+## 许可
 
-| Length/Type | TLD Coverage | Index Page (Curated List) |
-| :--- | :--- | :--- |
-| **💎 3-Char** | `.ai, .us, .uk, ...` | [👉 3-Char Domain Overview](./domain_3/)|
-| **✨ 4-Char** | | [👉 4-Char Domain Overview](./domain_4/)|
+MIT — 免费使用，欢迎 star ⭐ 和贡献。
 
----
-
-## 🤝 Contribution & Collaboration (Seeking Like-Minded Individuals)
-
-This project is completely open and non-profit; volunteers are welcome to join the "Chanting."
-
-* **How to Contribute:** Please refer to [CONTRIBUTING.md](./CONTRIBUTING.md) for detailed technical requirements and data format specifications. Email: h@cesia.cc
-* **Acknowledgments:** All contributors will be **publicly noted** in [TLD.csv](./TLD.csv).
-* **Contribution Honor:** Collaborator for the World's Largest Public Short Domain Database.
-* **Founding Maintainer:** Harvie.Tse
-
----
+献给 Cloudflare、ICANN、GitHub 等网络菩萨，以及所有开放 zone 数据的注册局。

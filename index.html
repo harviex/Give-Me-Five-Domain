@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>摩域索引 · 域名可注册性检索</title>
+<style>
+:root{--bg:#0a0e14;--card:#111823;--card2:#161f2c;--line:#1e2b3a;--txt:#d6e2ee;--dim:#7c8ea3;--ok:#3ddc97;--no:#ff6b6b;--acc:#4aa8ff;--warn:#ffb454;--rdap:#b088ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:32px 18px 60px}
+header{text-align:center;margin-bottom:24px}
+h1{font-size:26px;font-weight:650}
+.sub{color:var(--dim);font-size:12px;margin-top:7px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:11px;color:var(--dim)}
+.stat b{color:var(--ok);font-size:14px;margin-left:4px}
+.searchbox{position:relative;margin:24px 0 8px}
+#q{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px 16px 48px;color:var(--txt);font-size:17px;outline:none;transition:.2s}
+#q:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(74,168,255,.1)}
+#q::placeholder{color:#536274}
+.si{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:19px}
+.hint{text-align:center;color:#4a5a6b;font-size:11px;margin-bottom:18px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;font-size:12px;color:var(--dim)}
+.legend{display:flex;gap:12px}
+.legend span{display:flex;align-items:center;gap:4px}
+.ldot{width:8px;height:8px;border-radius:50%;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;color:var(--dim);font-weight:500;font-size:11px;padding:8px 10px;border-bottom:1px solid var(--line)}
+tbody td{padding:9px 10px;border-bottom:1px solid #141d28;vertical-align:middle}
+tbody tr:hover{background:var(--card)}
+.dom{font-size:14px;font-weight:600;letter-spacing:.3px}
+.dom .ext{color:var(--acc)}
+.badge{font-size:9px;padding:2px 5px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.badge.rdap{background:rgba(176,136,255,.15);color:var(--rdap)}
+.badge.zone{background:rgba(74,168,255,.12);color:var(--acc)}
+.status{font-weight:600;font-size:12px}
+.status.free{color:var(--ok)}.status.taken{color:var(--no)}.status.wait{color:var(--warn)}.status.na{color:var(--dim)}
+.price{color:var(--warn);font-size:12px}
+.src{color:#4a5a6b;font-size:10px}
+.golink{color:var(--acc);text-decoration:none;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:3px 8px}
+.golink:hover{border-color:var(--acc)}
+.empty{text-align:center;color:var(--dim);padding:50px 20px}
+footer{text-align:center;color:#4a5a6b;font-size:10px;margin-top:32px;line-height:1.9}
+a{color:var(--acc)}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>🔱 摩域索引</h1>
+<div class="sub">域名可注册性检索 · 权威 zone 库 + RDAP 实时核验 · 默认全部显示可注册</div>
+<div class="stats" id="stats"><div class="stat">加载中…</div></div>
+</header>
+
+<div class="searchbox"><span class="si">⌕</span>
+<input id="q" placeholder="输入 1-5 位前缀，如 apple，回车或自动检索" autocomplete="off" spellcheck="false" maxlength="5"></div>
+<div class="hint">只显示≤3位后缀 · zone 库秒查（●）· RDAP 实时核验（●）· 命中已注册则标红</div>
+
+<div class="bar">
+<span id="info">输入前缀开始检索</span>
+<span class="legend"><span><i class="ldot" style="background:var(--ok)"></i>可注册</span><span><i class="ldot" style="background:var(--no)"></i>已注册</span></span>
+</div>
+
+<table id="tbl" style="display:none">
+<thead><tr><th>域名</th><th>状态</th><th>CF注册价</th><th>来源</th><th>操作</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+<div class="empty" id="empty">输入一个 1-5 位前缀，查看它在所有后缀下的注册状态</div>
+
+<footer>
+zone 数据截至 <span id="zdate">-</span> · CF 价格 <span id="cdate">-</span> · 状态仅供参考，最终以注册商实时查询为准<br>
+<a href="https://github.com/harviex/Give-Me-Five-Domain" target="_blank">GitHub</a> · 免费公益 · 欢迎 star ⭐
+</footer>
+</div>
+<script>
+const BASE='data/';
+let META=null, cache={}, loadP={}, curQuery='';
+const $=id=>document.getElementById(id);
+
+async function init(){
+  const r=await fetch(BASE+'tld_meta.json'); META=await r.json();
+  const tlds=Object.values(META.tlds).filter(v=>v.tld.length<=3);
+  const nc=tlds.filter(v=>v.source==='zone').length, nr=tlds.filter(v=>v.source==='rdap').length;
+  $('stats').innerHTML=`<div class="stat">可用后缀<b>${tlds.length}</b></div><div class="stat">zone库<b>${nc}</b></div><div class="stat">RDAP实时<b>${nr}</b></div><div class="stat">已注册域名<b>${Object.values(META.tlds).reduce((s,v)=>s+(v.reg||0),0).toLocaleString()}</b></div>`;
+  $('zdate').textContent=META.updated; $('cdate').textContent=META.cf_updated;
+}
+async function loadZone(t){
+  if(cache[t]) return cache[t];
+  if(loadP[t]) return loadP[t];
+  loadP[t]=fetch(BASE+'reg/'+t+'.json.gz').then(async r=>{
+    if(!r.ok) throw new Error(t);
+    const ds=new DecompressionStream('gzip');
+    const txt=await new Response(r.body.pipeThrough(ds)).text();
+    cache[t]=new Set(JSON.parse(txt)); return cache[t];
+  }).catch(()=>new Set());
+  return loadP[t];
+}
+// RDAP 实时判定: 200=已注册 404=可注册 其它=未知. 带备用端点重试
+const RDAP_FALLBACK={
+ 'net':'https://rdap.org/domain/{d}',
+};
+function rdapCheck(name,tld,ep){
+  const dom=name+'.'+tld;
+  const tryOnce=(url)=>fetch(url,{headers:{'Accept':'application/rdap+json'}})
+    .then(r=> r.status===200?'taken': r.status===404?'free':'unknown')
+    .catch(()=> 'unknown');
+  return tryOnce(ep.replace('{d}',dom)).then(st=>{
+    if(st!=='unknown'||!RDAP_FALLBACK[tld]) return st;
+    return tryOnce(RDAP_FALLBACK[tld].replace('{d}',dom));
+  });
+}
+// 排序: RDAP后缀(主流)优先, 再按已注册数降序
+function sortedTlds(){
+  return Object.values(META.tlds).filter(v=>v.tld.length<=3).sort((a,b)=>{
+    const pa=a.source==='rdap'?0:1, pb=b.source==='rdap'?0:1;
+    if(pa!==pb) return pa-pb;
+    return (b.reg||0)-(a.reg||0);
+  });
+}
+function makeRow(name,v,status,detail){
+  const dom=name+'.'+v.tld;
+  const badge=v.source==='rdap'?'<span class="badge rdap">RDAP</span>':'<span class="badge zone">ZONE</span>';
+  let sc,st;
+  if(status==='free'){sc='free';st='✓ 可注册'}
+  else if(status==='taken'){sc='taken';st='✗ 已注册'}
+  else if(status==='checking'){sc='wait';st='<span class="spin"></span> 核验中'}
+  else{sc='na';st='? 扫描中'}
+  const price=v.cf_reg?('$'+v.cf_reg):'-';
+  const golink=`<a class="golink" href="https://www.cloudflare.com/products/registrar/" target="_blank" rel="noopener">前往注册 ↗</a>`;
+  const src=v.source==='rdap'?'实时RDAP':(v.source==='script'?'脚本扫描中':(detail||'zone库'));
+  return `<tr data-dom="${dom}"><td><span class="dom">${name}<span class="ext">.${v.tld}</span></span>${badge}</td><td class="status ${sc}">${st}</td><td class="price">${price}</td><td class="src">${src}</td><td>${golink}</td></tr>`;
+}
+async function search(name){
+  name=name.trim().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5);
+  if(!name){$('tbl').style.display='none';$('empty').style.display='block';$('info').textContent='输入前缀开始检索';return;}
+  curQuery=name;
+  $('tbl').style.display='table';$('empty').style.display='none';
+  const tlds=sortedTlds();
+  $('info').textContent=`「${name}」检索 ${tlds.length} 个后缀…`;
+  const tb=$('tb');
+  // 先渲染全部为"可注册/核验中"
+  tb.innerHTML=tlds.map(v=>{
+    const st=v.source==='zone'?'free':'checking';
+    return makeRow(name,v,st,'');
+  }).join('');
+  // zone 后缀: 本地秒查(批量). whitelist模式命中=可注册,未命中=交RDAP核验
+  const zoneTlds=tlds.filter(v=>v.source==='zone');
+  Promise.all(zoneTlds.map(async v=>{
+    const set=await loadZone(v.tld);
+    if(v.reg_mode==='whitelist'){
+      // com等: 命中白名单=可注册(确认), 未命中=交RDAP核验(不默认已注册)
+      return {v, freeHit:set.has(name), whitelist:true};
+    }
+    return {v,taken:set.has(name),whitelist:false};
+  })).then(results=>{
+    if(name!==curQuery) return;
+    results.forEach(({v,taken,freeHit,whitelist})=>{
+      const dom=name+'.'+v.tld;
+      const row=tb.querySelector(`tr[data-dom="${dom}"]`);
+      if(!row) return;
+      if(whitelist){
+        if(freeHit){
+          row.querySelector('.status').className='status free';
+          row.querySelector('.status').innerHTML='✓ 可注册';
+          row.querySelector('.src').textContent='zone白名单';
+        } else if(v.rdap){
+          // 未命中白名单 -> RDAP实时核验
+          rdapCheck(name,v.tld,v.rdap).then(st=>{
+            if(name!==curQuery||!row.isConnected) return;
+            const sc=st==='taken'?'taken':st==='free'?'free':'na';
+            row.querySelector('.status').className='status '+sc;
+            row.querySelector('.status').innerHTML=st==='taken'?'✗ 已注册':st==='free'?'✓ 可注册':'? 核验中';
+            row.querySelector('.src').textContent='RDAP核验';
+          });
+        }
+      } else {
+        const st=taken?'taken':'free';
+        row.querySelector('.status').className='status '+(taken?'taken':'free');
+        row.querySelector('.status').innerHTML=taken?'✗ 已注册':'✓ 可注册';
+      }
+    });
+  });
+  // RDAP 后缀: 逐个实时查(有CORS), 并发但限流
+  const rdapTlds=tlds.filter(v=>v.source==='rdap');
+  let done=0;
+  for(const v of rdapTlds){
+    if(name!==curQuery) break;
+    const st=await rdapCheck(name,v.tld,v.rdap);
+    if(name!==curQuery) break;
+    const dom=name+'.'+v.tld;
+    const row=tb.querySelector(`tr[data-dom="${dom}"]`);
+    if(row){
+      const sc=st==='taken'?'taken':st==='free'?'free':'na';
+      row.querySelector('.status').className='status '+sc;
+      row.querySelector('.status').innerHTML=st==='taken'?'✗ 已注册':st==='free'?'✓ 可注册':'? 扫描中';
+    }
+    done++;
+    $('info').textContent=`「${name}」zone ${zoneTlds.length} 已查 · RDAP ${done}/${rdapTlds.length}`;
+  }
+  if(name===curQuery) $('info').textContent=`「${name}」检索完成 · ${tlds.length} 个后缀`;
+}
+let timer=null;
+$('q').addEventListener('input',e=>{clearTimeout(timer);timer=setTimeout(()=>search(e.target.value),250)});
+init().catch(e=>{$('stats').innerHTML='<div class="stat" style="color:var(--no)">加载失败:'+e.message+'</div>'});
+</script>
+</body>
+</html>
