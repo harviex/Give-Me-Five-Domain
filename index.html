@@ -167,12 +167,13 @@ async function loadZone(t){
   }).catch(()=>new Set());
   return loadP[t];
 }
-// RDAP: 200=已注册 404=可注册. 带超时+备用端点
+// RDAP: 200=已注册 404=可注册. 慢端点(nl/org/tv/tw)可达12s+,用长超时兜底,不误杀
+// 每个端点独立更新行,快的先出,慢的自己慢,不拖累其它
 async function rdapCheck(name,tld,ep){
   const dom=name+'.'+tld;
   try{
     const r=await fetch(ep.replace('{d}',dom),{headers:{'Accept':'application/rdap+json'},
-      signal:AbortSignal.timeout(4500)});
+      signal:AbortSignal.timeout(25000)});
     return r.status===200?'taken': r.status===404?'free':'unknown';
   }catch(e){ return 'unknown'; }
 }
@@ -241,7 +242,7 @@ async function search(name){
   tally(name,tlds,zoneTlds.length);
 }
 async function runRdap(name,list){
-  // 16 路并发
+  // 16路并发;每个端点查完立即更新行+重算计数,慢端点不拖累快端点
   let i=0;
   const worker=async()=>{
     while(i<list.length){
@@ -250,12 +251,12 @@ async function runRdap(name,list){
       const st=await rdapCheck(name,v.tld,v.rdap);
       if(name!==curQuery) return;
       setRow(name,v.tld,st==='free'?'free':st==='taken'?'taken':'unknown','实时');
+      tally(name,
+        Object.values(META.tlds).filter(v=>v.tld.length<=3),
+        Object.values(META.tlds).filter(v=>v.tld.length<=3&&v.source==='zone').length);
     }
   };
   await Promise.all(Array.from({length:Math.min(16,list.length)},worker));
-  if(name===curQuery) tally(name,
-    Object.values(META.tlds).filter(v=>v.tld.length<=3),
-    Object.values(META.tlds).filter(v=>v.tld.length<=3&&v.source==='zone').length);
 }
 function tally(name,tlds,zn){
   const rows=[...$('list').querySelectorAll('.st')];
