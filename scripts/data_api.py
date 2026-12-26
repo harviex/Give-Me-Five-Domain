@@ -47,10 +47,11 @@ def add(tld,srcfile):
     m=load_meta(); tlds=m['tlds']
     # 源可以是gz(直接用)或json(压缩)
     dst=f'{REG}/{tld}.json.gz'
+    src_abs=os.path.abspath(srcfile); dst_abs=os.path.abspath(dst)
+    import shutil
     if srcfile.endswith('.gz'):
-        import shutil; shutil.copy(srcfile,dst)
+        if src_abs!=dst_abs: shutil.copy(srcfile,dst)
     else:
-        import shutil
         with gzip.GzipFile(dst,'wb',mtime=0) as g:
             g.write(open(srcfile,'rb').read())
     n,err=check_gz(dst)
